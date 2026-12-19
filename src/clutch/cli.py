@@ -1,9 +1,11 @@
 import argparse
 import os
-import signal
+import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+from clutch import games
 
 CLIPS_DIR = Path.home() / "Videos" / "Clutch"
 STATE_DIR = Path.home() / ".local" / "share" / "clutch"
@@ -21,12 +23,23 @@ def write_hook():
 
 
 def cmd_start(args):
+    if not shutil.which("gpu-screen-recorder"):
+        print("gpu-screen-recorder not found. Install it first.")
+        sys.exit(1)
     CLIPS_DIR.mkdir(parents=True, exist_ok=True)
     write_hook()
     cmd = [
         "gpu-screen-recorder",
         "-w", args.target,
+        "-s", args.size,
         "-f", str(args.fps),
+        "-k", args.codec,
+    ]
+    if args.bitrate:
+        cmd += ["-bm", "cbr", "-q", str(args.bitrate)]
+    else:
+        cmd += ["-q", args.quality]
+    cmd += [
         "-c", "mp4",
         "-r", str(args.seconds),
         "-a", "default_output",
@@ -47,10 +60,18 @@ def cmd_save(_args):
 
 
 def cmd_saved(args):
-    path, kind = args.path, args.kind
-    if kind != "replay":
+    if args.kind != "replay":
         return
-    subprocess.run(["notify-send", "-i", "camera-video", "Clutch", f"Clip saved: {Path(path).name}"])
+    src = Path(args.path)
+    game = games.current_game()
+    dest_dir = CLIPS_DIR / game
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    dest = dest_dir / src.name
+    shutil.move(str(src), str(dest))
+    subprocess.run([
+        "notify-send", "-i", "camera-video",
+        f"Clutch: {game}", f"Clip saved: {dest.name}",
+    ])
 
 
 def main():
@@ -61,6 +82,10 @@ def main():
     s.add_argument("--seconds", type=int, default=30)
     s.add_argument("--fps", type=int, default=60)
     s.add_argument("--target", default="portal")
+    s.add_argument("--size", default="1920x1080", help="output size, 0x0 for original")
+    s.add_argument("--codec", default="hevc", choices=["h264", "hevc", "av1"])
+    s.add_argument("--quality", default="ultra")
+    s.add_argument("--bitrate", type=int, default=None, help="constant bitrate in kbps, e.g. 30000")
     s.set_defaults(fn=cmd_start)
 
     sub.add_parser("save", help="save the last N seconds").set_defaults(fn=cmd_save)
