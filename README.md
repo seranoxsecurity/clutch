@@ -36,10 +36,11 @@ The script will:
 1. Install the system packages above (asks for your sudo password).
 2. Check that `gpu-screen-recorder` is available.
 3. Create a virtual environment in `.venv` and install Clutch into it.
-4. Create and start the `clutch.service` user service.
-5. Add a Clutch launcher to your application menu.
+4. Link the `clutch` command into `~/.local/bin`, which the save shortcut uses.
+5. Create and start the `clutch.service` user service.
+6. Add a Clutch launcher to your application menu.
 
-Keep the cloned folder in place. The service and launcher run Clutch from its `.venv`.
+Keep the cloned folder in place. The service, launcher, and command link all run Clutch from its `.venv`.
 
 ## First run
 
@@ -67,6 +68,7 @@ journalctl --user -u clutch.service -e
 systemctl --user disable --now clutch.service
 rm -f ~/.config/systemd/user/clutch.service
 rm -f ~/.local/share/applications/clutch.desktop
+rm -f ~/.local/bin/clutch
 systemctl --user daemon-reload
 rm -rf ~/.config/clutch ~/.local/share/clutch
 rm -rf .venv

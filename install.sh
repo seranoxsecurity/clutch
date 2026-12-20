@@ -22,6 +22,10 @@ python3 -m venv --system-site-packages "$DIR/.venv"
 "$DIR/.venv/bin/pip" install --upgrade pip
 "$DIR/.venv/bin/pip" install -e "$DIR"
 
+echo "==> Linking command"
+mkdir -p "$HOME/.local/bin"
+ln -sf "$DIR/.venv/bin/clutch" "$HOME/.local/bin/clutch"
+
 echo "==> Installing background service"
 mkdir -p "$HOME/.config/systemd/user"
 printf '%s\n' \
