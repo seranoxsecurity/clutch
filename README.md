@@ -64,14 +64,10 @@ journalctl --user -u clutch.service -e
 
 ## Uninstall
 
+From the cloned folder:
+
 ```bash
-systemctl --user disable --now clutch.service
-rm -f ~/.config/systemd/user/clutch.service
-rm -f ~/.local/share/applications/clutch.desktop
-rm -f ~/.local/bin/clutch
-systemctl --user daemon-reload
-rm -rf ~/.config/clutch ~/.local/share/clutch
-rm -rf .venv
+bash uninstall.sh
 ```
 
-Run the last line from the cloned folder. Then delete the Clutch entry under Settings → Keyboard → Keyboard Shortcuts → Custom Shortcuts. Your saved clips are not removed.
+This stops the service and removes the launcher, the command link, your settings, the `.venv`, and the GNOME save shortcut. Your saved clips, the cloned folder, GPU Screen Recorder, and the apt packages are left in place.
